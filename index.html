@@ -63,8 +63,8 @@
       pointer-events: none;
     }
 
-    /* Ambient Floating Hearts Layer */
-    #hearts-layer {
+    /* Ambient Floating Stars Layer */
+    #stars-layer {
       position: fixed;
       inset: 0;
       overflow: hidden;
@@ -72,7 +72,7 @@
       pointer-events: none;
     }
 
-    .ambient-heart {
+    .ambient-star {
       position: absolute;
       bottom: -40px;
       font-size: 16px;
@@ -418,7 +418,7 @@
 </head>
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
-  <div id="hearts-layer" aria-hidden="true"></div>
+  <div id="stars-layer" aria-hidden="true"></div>
 
   <button id="soundToggle" class="sound-toggle" type="button" aria-label="Toggle Sound" aria-pressed="true">
     <span id="soundIcon">🔊</span>
@@ -455,7 +455,7 @@
       // DOM elements
       const canvas = document.getElementById('scene');
       const ctx = canvas.getContext('2d');
-      const heartsLayer = document.getElementById('hearts-layer');
+      const starsLayer = document.getElementById('stars-layer');
       const soundToggle = document.getElementById('soundToggle');
       const soundIcon = document.getElementById('soundIcon');
       const soundLabel = document.getElementById('soundLabel');
@@ -654,27 +654,27 @@
         }
       });
 
-      // ---------- Floating Hearts ----------
-      function spawnHeart(customXPercent) {
-        const heart = document.createElement('span');
-        heart.className = 'ambient-heart';
-        const glyphs = ['❤️', '💖', '✨', '💛'];
-        heart.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      // ---------- Floating Stars ----------
+      function spawnStar(customXPercent) {
+        const star = document.createElement('span');
+        star.className = 'ambient-star';
+        const glyphs = ['⭐', '🌟', '✨'];
+        star.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
         const left = typeof customXPercent === 'number' ? customXPercent : Math.random() * 94 + 3;
-        heart.style.left = left + 'vw';
-        heart.style.fontSize = (Math.random() * 10 + 13) + 'px';
-        heart.style.setProperty('--drift', (Math.random() * 64 - 32) + 'px');
+        star.style.left = left + 'vw';
+        star.style.fontSize = (Math.random() * 10 + 13) + 'px';
+        star.style.setProperty('--drift', (Math.random() * 64 - 32) + 'px');
         const duration = Math.random() * 5 + 7.5;
-        heart.style.animationDuration = duration + 's';
-        heartsLayer.appendChild(heart);
-        setTimeout(() => heart.remove(), duration * 1000 + 200);
+        star.style.animationDuration = duration + 's';
+        starsLayer.appendChild(star);
+        setTimeout(() => star.remove(), duration * 1000 + 200);
       }
 
-      // Gentle ambient hearts on load
+      // Gentle ambient stars on load
       for (let i = 0; i < 4; i++) {
-        setTimeout(() => spawnHeart(), i * 900);
+        setTimeout(() => spawnStar(), i * 900);
       }
-      setInterval(() => spawnHeart(), 2400);
+      setInterval(() => spawnStar(), 2400);
 
       // ---------- Canvas Fireworks & Sparkles ----------
       const GOLD_PALETTE = [
@@ -886,7 +886,7 @@
               const rect = closingLine.getBoundingClientRect();
               emitWordSparkles(rect);
               for (let i = 0; i < 10; i++) {
-                setTimeout(() => spawnHeart(18 + Math.random() * 64), i * 160);
+                setTimeout(() => spawnStar(18 + Math.random() * 64), i * 160);
               }
               launchRocket(width * 0.3, height * 0.22);
               setTimeout(() => launchRocket(width * 0.7, height * 0.24), 280);
