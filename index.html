@@ -28,6 +28,7 @@
       --gold-main: #f3c969;
       --gold-deep: #c79332;
       --glass-bg: rgba(10, 16, 36, 0.48);
+      --glass-bg-mid: rgba(10, 16, 36, 0.03);
       --glass-border: rgba(243, 201, 105, 0.34);
       --text-soft: #f7eed8;
     }
@@ -63,58 +64,185 @@
       pointer-events: none;
     }
 
-    .diwali-lantern {
+    .lantern-showcase[hidden] {
+      display: none;
+    }
+
+    .lantern-fleet {
       position: fixed;
-      z-index: 8;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .lantern-fleet--front {
+      z-index: 15;
+      isolation: isolate;
+    }
+
+    .lantern-fleet--behind {
+      z-index: 6;
+    }
+
+    .diwali-lantern {
+      --lantern-rise-duration: 4.5s;
+      --lantern-sway-duration: 5.2s;
+      --lantern-sway-delay: 0ms;
+      position: fixed;
       left: var(--lantern-x, 50%);
       top: var(--lantern-y, 100%);
-      width: 176px;
-      height: 242px;
+      width: clamp(220px, 54vw, 540px);
       opacity: 0;
       pointer-events: none;
-      filter: drop-shadow(0 8px 24px rgba(255, 128, 24, 0.44));
+      transform: translate3d(-50%, -50%, 0);
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      contain: layout style;
+    }
+
+    .diwali-lantern.rise-from-bottom.flying {
+      will-change: transform, opacity;
     }
 
     .diwali-lantern[hidden] {
       display: none;
     }
 
-    .diwali-lantern.flying {
-      animation: lanternRise 4.2s cubic-bezier(0.35, 0.02, 0.62, 1) forwards;
+    .diwali-lantern--side {
+      width: clamp(190px, 44vw, 460px);
+    }
+
+    .diwali-lantern--behind {
+      width: clamp(210px, 48vw, 500px);
+      filter: brightness(0.94) saturate(0.96);
+    }
+
+    .diwali-lantern--behind .lantern-art-photo {
+      filter:
+        contrast(1.03)
+        saturate(1.05)
+        drop-shadow(0 22px 20px rgba(0, 0, 0, 0.42))
+        drop-shadow(0 0 28px rgba(255, 168, 64, 0.32));
+    }
+
+    .lantern-scene {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      transform: translateZ(0);
+      transform-origin: 50% 10%;
+    }
+
+    .diwali-lantern.rise-from-bottom.flying .lantern-scene {
+      animation: lanternDriftSway var(--lantern-sway-duration) ease-in-out infinite;
+      animation-delay: var(--lantern-sway-delay);
+    }
+
+    .lantern-art-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      border-radius: 0;
+      background: transparent;
+      filter:
+        contrast(1.04)
+        saturate(1.1)
+        drop-shadow(0 24px 22px rgba(0, 0, 0, 0.5))
+        drop-shadow(0 0 34px rgba(255, 168, 64, 0.4));
+    }
+
+    .diwali-lantern.rise-from-bottom.flying .lantern-light-bloom,
+    .diwali-lantern.rise-from-bottom.flying .lantern-glow {
+      animation: none;
+      opacity: 0.9;
+    }
+
+    .diwali-lantern.rise-from-bottom.flying {
+      animation: lanternRiseFromBottom var(--lantern-rise-duration) cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    }
+
+    .lantern-light-bloom {
+      position: absolute;
+      inset: 12% 2% 8%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(255, 214, 120, 0.72) 0%, rgba(255, 138, 48, 0.22) 38%, transparent 72%);
+      filter: blur(22px);
+      mix-blend-mode: screen;
+      opacity: 0.88;
+      animation: lanternFlicker 2.1s ease-in-out infinite alternate;
     }
 
     .lantern-glow {
       position: absolute;
-      inset: 35px 5px 25px;
+      inset: 26% 8% 20%;
       border-radius: 48% 48% 42% 42%;
-      background: radial-gradient(ellipse, rgba(255, 177, 64, 0.58), rgba(255, 110, 30, 0.16) 48%, transparent 72%);
-      filter: blur(12px);
-      animation: lanternFlicker 1.8s ease-in-out infinite alternate;
+      background:
+        radial-gradient(ellipse at 50% 58%, rgba(255, 244, 196, 0.9), rgba(255, 168, 64, 0.42) 42%, rgba(255, 96, 24, 0.12) 68%, transparent 78%);
+      filter: blur(14px);
+      animation: lanternFlicker 1.7s ease-in-out infinite alternate;
     }
 
-    .lantern-art {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
+    .lantern-ground-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 2%;
+      width: 72%;
+      height: 14%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.28) 42%, transparent 78%);
+      filter: blur(10px);
+      opacity: 0.85;
+    }
+
+    .diwali-lantern.rise-from-bottom.flying .lantern-ground-shadow {
+      opacity: 0.35;
     }
 
     @keyframes lanternFlicker {
-      from { opacity: 0.72; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1.06); }
+      from { opacity: 0.88; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1.02); }
     }
 
-    @keyframes lanternRise {
+    @keyframes lanternDriftSway {
+      0%, 100% {
+        transform: translate3d(-4px, 0, 0) rotate(-0.85deg);
+      }
+      33% {
+        transform: translate3d(3px, -1px, 0) rotate(0.45deg);
+      }
+      66% {
+        transform: translate3d(5px, 1px, 0) rotate(0.85deg);
+      }
+    }
+
+    @keyframes lanternRiseFromBottom {
       0% {
         opacity: 0;
-        transform: translate3d(-50%, -50%, 0) rotate(-4deg) scale(0.74);
+        transform: translate3d(-50%, 14vh, 0);
       }
-      10% { opacity: 1; }
-      38% { transform: translate3d(calc(-50% - 22px), calc(-50% - 38vh), 0) rotate(5deg) scale(1); }
-      68% { transform: translate3d(calc(-50% + 18px), calc(-50% - 76vh), 0) rotate(-4deg) scale(0.96); }
+      6% {
+        opacity: 1;
+        transform: translate3d(-50%, 10vh, 0);
+      }
+      50% {
+        opacity: 1;
+        transform: translate3d(-50%, -48vh, 0);
+      }
+      88% {
+        opacity: 1;
+        transform: translate3d(-50%, -102vh, 0);
+      }
+      96% {
+        opacity: 0.42;
+        transform: translate3d(-50%, -110vh, 0);
+      }
       100% {
         opacity: 0;
-        transform: translate3d(calc(-50% + 8px), calc(-50% - 120vh), 0) rotate(2deg) scale(0.86);
+        transform: translate3d(-50%, -116vh, 0);
       }
     }
 
@@ -209,16 +337,52 @@
       padding: clamp(32px, 6vw, 56px) clamp(22px, 5vw, 48px);
       text-align: center;
       border-radius: 26px;
-      background: var(--glass-bg);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: linear-gradient(
+        180deg,
+        rgba(10, 16, 36, 0.58) 0%,
+        rgba(10, 16, 36, 0.16) 24%,
+        var(--glass-bg-mid) 42%,
+        var(--glass-bg-mid) 58%,
+        rgba(10, 16, 36, 0.18) 76%,
+        rgba(10, 16, 36, 0.52) 100%
+      );
       box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.58),
         0 0 45px rgba(243, 201, 105, 0.12),
         inset 0 1px 0 rgba(255, 243, 196, 0.22);
       overflow: hidden;
       transition: box-shadow 0.8s ease;
+      isolation: isolate;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      pointer-events: none;
+      z-index: 0;
+      mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 20%,
+        transparent 38%,
+        transparent 62%,
+        #000 80%,
+        #000 100%
+      );
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 20%,
+        transparent 38%,
+        transparent 62%,
+        #000 80%,
+        #000 100%
+      );
     }
 
     .card.glowing {
@@ -364,16 +528,27 @@
       }
     }
 
-    /* Hidden Romantic Message Area */
+    /* Hidden Romantic Message Area — height grows as words appear */
     .message-container {
-      display: none;
-      margin-top: 26px;
-      padding-top: 24px;
-      border-top: 1px solid rgba(243, 201, 105, 0.24);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 1px solid transparent;
+      transition:
+        max-height 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.48s ease,
+        margin-top 0.62s ease,
+        padding-top 0.62s ease,
+        border-color 0.48s ease;
     }
 
     .message-container.active {
-      display: block;
+      opacity: 1;
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top-color: rgba(243, 201, 105, 0.24);
     }
 
     .message-text {
@@ -468,14 +643,26 @@
       .wish-btn {
         padding: 14px 32px;
       }
+      .diwali-lantern {
+        width: clamp(170px, 62vw, 360px);
+      }
+      .diwali-lantern--side {
+        width: clamp(150px, 54vw, 320px);
+      }
+      .diwali-lantern--behind {
+        width: clamp(160px, 58vw, 340px);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .title, .closing-line, .wish-btn {
         animation: none;
       }
-      .diwali-lantern.flying {
-        animation-duration: 0.7s;
+      .diwali-lantern.rise-from-bottom.flying {
+        animation-duration: 0.85s;
+      }
+      .diwali-lantern.rise-from-bottom.flying .lantern-scene {
+        animation: none;
       }
       .diwali-lantern {
         width: 132px;
@@ -487,52 +674,6 @@
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div id="stars-layer" aria-hidden="true"></div>
-  <div class="diwali-lantern" id="diwaliLantern" aria-hidden="true" hidden>
-    <div class="lantern-glow"></div>
-    <svg class="lantern-art" viewBox="0 0 180 250" aria-hidden="true">
-      <defs>
-        <linearGradient id="lanternPaper" x1="0" x2="1" y1="0.3" y2="0.7">
-          <stop offset="0" stop-color="#a92e18" />
-          <stop offset="0.18" stop-color="#f36a20" />
-          <stop offset="0.48" stop-color="#ffbd58" />
-          <stop offset="0.72" stop-color="#f47a25" />
-          <stop offset="1" stop-color="#8f291a" />
-        </linearGradient>
-        <radialGradient id="lanternLight" cx="50%" cy="68%" r="46%">
-          <stop offset="0" stop-color="#fffbd0" stop-opacity=".98" />
-          <stop offset=".3" stop-color="#ffd06a" stop-opacity=".76" />
-          <stop offset="1" stop-color="#ff7c24" stop-opacity="0" />
-        </radialGradient>
-        <linearGradient id="lanternRim" x1="0" x2="0" y1="0" y2="1">
-          <stop stop-color="#ffe8aa" />
-          <stop offset="1" stop-color="#8e351c" />
-        </linearGradient>
-        <clipPath id="lanternBodyClip">
-          <path d="M90 13 C54 19 34 48 39 85 L53 185 Q90 205 127 185 L141 85 C146 48 126 19 90 13Z" />
-        </clipPath>
-      </defs>
-      <path d="M90 13 C54 19 34 48 39 85 L53 185 Q90 205 127 185 L141 85 C146 48 126 19 90 13Z"
-        fill="url(#lanternPaper)" stroke="#ffd991" stroke-width="2.5" />
-      <g clip-path="url(#lanternBodyClip)">
-        <ellipse cx="90" cy="129" rx="53" ry="78" fill="url(#lanternLight)" />
-        <path d="M44 76 Q90 94 136 76 M48 111 Q90 128 132 111 M51 148 Q90 163 129 148 M54 178 Q90 192 126 178"
-          fill="none" stroke="#ffe5a0" stroke-opacity=".62" stroke-width="2" />
-        <path d="M59 37 Q73 52 81 194 M90 17 L90 198 M121 37 Q107 52 99 194"
-          fill="none" stroke="#7f2b18" stroke-opacity=".42" stroke-width="2" />
-        <path d="M68 28 Q90 46 112 28 M45 91 Q90 109 135 91 M51 132 Q90 148 129 132"
-          fill="none" stroke="#fff0bd" stroke-opacity=".3" stroke-width="1.5" />
-      </g>
-      <path d="M40 77 Q90 96 140 77 M52 183 Q90 199 128 183" fill="none" stroke="url(#lanternRim)" stroke-width="4" />
-      <path d="M53 184 Q90 199 127 184 L124 196 Q90 212 56 196Z"
-        fill="#6d2c19" stroke="#ffd991" stroke-width="2" />
-      <path d="M62 192 Q90 204 118 192" fill="none" stroke="#ffb347" stroke-width="2" />
-      <path d="M72 198 L77 220 M108 198 L103 220" stroke="#e9a94f" stroke-width="2" stroke-linecap="round" />
-      <path d="M77 220 Q90 228 103 220" fill="none" stroke="#ffd991" stroke-width="2" />
-      <path d="M84 178 Q90 153 96 178 Q90 188 84 178Z" fill="#fffbd0" opacity=".92" />
-      <ellipse cx="90" cy="239" rx="12" ry="3" fill="#ffb54d" opacity=".55" />
-    </svg>
-  </div>
-
   <button id="soundToggle" class="sound-toggle" type="button" aria-label="Toggle Sound" aria-pressed="true">
     <span id="soundIcon">🔊</span>
     <span id="soundLabel">Sound On</span>
@@ -560,8 +701,55 @@
     </section>
   </main>
 
+  <div id="lanternShowcase" class="lantern-showcase" aria-hidden="true" hidden>
+    <div class="lantern-fleet lantern-fleet--behind" aria-hidden="true">
+      <div class="diwali-lantern aakash-kandil diwali-lantern--behind" data-lantern-slot="behind" aria-hidden="true" hidden>
+        <div class="lantern-light-bloom" aria-hidden="true"></div>
+        <div class="lantern-glow" aria-hidden="true"></div>
+        <div class="lantern-ground-shadow" aria-hidden="true"></div>
+        <div class="lantern-scene" aria-hidden="true">
+          <img class="lantern-art-photo" src="./assets/aakash-kandil.png" width="768" height="1024" alt="" decoding="async" draggable="false" />
+        </div>
+      </div>
+    </div>
+    <div class="lantern-fleet lantern-fleet--front" aria-hidden="true">
+      <div class="diwali-lantern aakash-kandil diwali-lantern--side" data-lantern-slot="left" aria-hidden="true" hidden>
+        <div class="lantern-light-bloom" aria-hidden="true"></div>
+        <div class="lantern-glow" aria-hidden="true"></div>
+        <div class="lantern-ground-shadow" aria-hidden="true"></div>
+        <div class="lantern-scene" aria-hidden="true">
+          <img class="lantern-art-photo" src="./assets/aakash-kandil.png" width="768" height="1024" alt="" decoding="async" draggable="false" />
+        </div>
+      </div>
+      <div class="diwali-lantern aakash-kandil" data-lantern-slot="center" aria-hidden="true" hidden>
+        <div class="lantern-light-bloom" aria-hidden="true"></div>
+        <div class="lantern-glow" aria-hidden="true"></div>
+        <div class="lantern-ground-shadow" aria-hidden="true"></div>
+        <div class="lantern-scene" aria-hidden="true">
+          <img class="lantern-art-photo" id="aakashKandilArt" src="./assets/aakash-kandil.png" width="768" height="1024" alt="" decoding="async" draggable="false" />
+        </div>
+      </div>
+      <div class="diwali-lantern aakash-kandil diwali-lantern--side" data-lantern-slot="right" aria-hidden="true" hidden>
+        <div class="lantern-light-bloom" aria-hidden="true"></div>
+        <div class="lantern-glow" aria-hidden="true"></div>
+        <div class="lantern-ground-shadow" aria-hidden="true"></div>
+        <div class="lantern-scene" aria-hidden="true">
+          <img class="lantern-art-photo" src="./assets/aakash-kandil.png" width="768" height="1024" alt="" decoding="async" draggable="false" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./scripts/wish-lantern.bundle.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const { launchWishLanternShowcase, getMessageRevealDelayMs } = window.WishLantern || {};
+      if (typeof launchWishLanternShowcase !== 'function' || typeof getMessageRevealDelayMs !== 'function') {
+        console.error(
+          'WishLantern bundle missing. Run: npm install && npm run build:browser — then reload this page.',
+        );
+        return;
+      }
       const FULL_MESSAGE =
         'New year, new memories… and one special wish — to have a little more of you in every chapter of my coming year. Maybe more smiles, more silly conversations, and moments that bring us a little closer. 💖✨';
 
@@ -569,7 +757,7 @@
       const canvas = document.getElementById('scene');
       const ctx = canvas.getContext('2d');
       const starsLayer = document.getElementById('stars-layer');
-      const diwaliLantern = document.getElementById('diwaliLantern');
+      const lanternShowcase = document.getElementById('lanternShowcase');
       const soundToggle = document.getElementById('soundToggle');
       const soundIcon = document.getElementById('soundIcon');
       const soundLabel = document.getElementById('soundLabel');
@@ -1014,6 +1202,13 @@
       }
 
       // ---------- Unicode-Safe Word-by-Word Sparkle Reveal ----------
+      function syncMessageContainerHeight() {
+        if (!messageContainer.classList.contains('active')) {
+          return;
+        }
+        messageContainer.style.maxHeight = `${messageContainer.scrollHeight}px`;
+      }
+
       function startMessageReveal() {
         messageContainer.classList.add('active');
         messageContainer.setAttribute('aria-hidden', 'false');
@@ -1022,24 +1217,19 @@
         // Split by whitespace so multi-codepoint emojis (💖✨) remain intact
         const words = FULL_MESSAGE.trim().split(/\s+/);
         messageText.innerHTML = '';
-
-        const wordSpans = words.map((word) => {
-          const span = document.createElement('span');
-          span.className = 'sparkle-word';
-          span.textContent = word;
-          messageText.appendChild(span);
-          messageText.appendChild(document.createTextNode(' '));
-          return span;
-        });
+        messageContainer.style.maxHeight = '0px';
 
         let index = 0;
         const wordDelay = 205;
 
         function revealNext() {
-          if (index >= wordSpans.length) {
+          if (index >= words.length) {
             // Final Surprise Reveal
             setTimeout(() => {
               closingWrap.classList.add('visible');
+              requestAnimationFrame(() => {
+                syncMessageContainerHeight();
+              });
               const rect = closingLine.getBoundingClientRect();
               emitWordSparkles(rect);
               for (let i = 0; i < 10; i++) {
@@ -1051,12 +1241,16 @@
             return;
           }
 
-          const current = wordSpans[index];
-          current.classList.add('visible');
+          const span = document.createElement('span');
+          span.className = 'sparkle-word';
+          span.textContent = words[index];
+          messageText.appendChild(span);
+          messageText.appendChild(document.createTextNode(' '));
 
-          // Pop golden sparkle particles around each revealed word
           requestAnimationFrame(() => {
-            const rect = current.getBoundingClientRect();
+            span.classList.add('visible');
+            syncMessageContainerHeight();
+            const rect = span.getBoundingClientRect();
             emitWordSparkles(rect);
           });
 
@@ -1069,15 +1263,17 @@
       }
 
       function launchLantern() {
-        const buttonRect = wishBtn.getBoundingClientRect();
-        diwaliLantern.style.setProperty('--lantern-x', `${buttonRect.left + buttonRect.width / 2}px`);
-        diwaliLantern.style.setProperty('--lantern-y', `${buttonRect.top + buttonRect.height / 2}px`);
-        diwaliLantern.hidden = false;
-        diwaliLantern.addEventListener('animationend', () => {
-          diwaliLantern.hidden = true;
+        let messageRevealStarted = false;
+        const beginMessageReveal = () => {
+          if (messageRevealStarted) {
+            return;
+          }
+          messageRevealStarted = true;
           startMessageReveal();
-        }, { once: true });
-        requestAnimationFrame(() => diwaliLantern.classList.add('flying'));
+        };
+
+        launchWishLanternShowcase(lanternShowcase, {});
+        window.setTimeout(beginMessageReveal, getMessageRevealDelayMs('center'));
       }
 
       // ---------- Main Button Interaction ----------

@@ -1,0 +1,23 @@
+{
+  "name": "newyear-2027",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "process:lantern": "node scripts/process-lantern-alpha.mjs",
+    "build:browser": "esbuild scripts/wish-lantern.shared.js --bundle --format=iife --global-name=WishLantern --outfile=scripts/wish-lantern.bundle.js",
+    "build:pages": "npm run build:browser && node scripts/prepare-pages.mjs",
+    "pretest": "npm run build:browser",
+    "test": "vitest run",
+    "test:e2e": "npm run build:browser && playwright test",
+    "test:watch": "vitest",
+    "start": "npm run build:browser && npx serve . -p 4173"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "esbuild": "^0.24.2",
+    "jsdom": "^25.0.1",
+    "serve": "^14.2.4",
+    "sharp": "^0.35.6",
+    "vitest": "^2.1.8"
+  }
+}
