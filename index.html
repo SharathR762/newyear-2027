@@ -66,25 +66,30 @@
     .diwali-lantern {
       position: fixed;
       z-index: 8;
-      left: 50%;
-      bottom: -150px;
-      width: 104px;
-      height: 142px;
+      left: var(--lantern-x, 50%);
+      top: var(--lantern-y, 100%);
+      width: 176px;
+      height: 242px;
       opacity: 0;
       pointer-events: none;
-      filter: drop-shadow(0 0 22px rgba(255, 164, 54, 0.72));
+      filter: drop-shadow(0 8px 24px rgba(255, 128, 24, 0.44));
+    }
+
+    .diwali-lantern[hidden] {
+      display: none;
     }
 
     .diwali-lantern.flying {
-      animation: lanternRise 4s cubic-bezier(0.35, 0.02, 0.62, 1) forwards;
+      animation: lanternRise 4.2s cubic-bezier(0.35, 0.02, 0.62, 1) forwards;
     }
 
     .lantern-glow {
       position: absolute;
-      inset: 12px 4px 20px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(255, 190, 86, 0.48), transparent 70%);
-      filter: blur(7px);
+      inset: 35px 5px 25px;
+      border-radius: 48% 48% 42% 42%;
+      background: radial-gradient(ellipse, rgba(255, 177, 64, 0.58), rgba(255, 110, 30, 0.16) 48%, transparent 72%);
+      filter: blur(12px);
+      animation: lanternFlicker 1.8s ease-in-out infinite alternate;
     }
 
     .lantern-art {
@@ -94,17 +99,22 @@
       overflow: visible;
     }
 
+    @keyframes lanternFlicker {
+      from { opacity: 0.72; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1.06); }
+    }
+
     @keyframes lanternRise {
       0% {
         opacity: 0;
-        transform: translate3d(-50%, 0, 0) rotate(-5deg) scale(0.88);
+        transform: translate3d(-50%, -50%, 0) rotate(-4deg) scale(0.74);
       }
-      12% { opacity: 1; }
-      42% { transform: translate3d(calc(-50% - 18px), -42vh, 0) rotate(4deg) scale(1); }
-      72% { transform: translate3d(calc(-50% + 15px), -78vh, 0) rotate(-3deg) scale(0.96); }
+      10% { opacity: 1; }
+      38% { transform: translate3d(calc(-50% - 22px), calc(-50% - 38vh), 0) rotate(5deg) scale(1); }
+      68% { transform: translate3d(calc(-50% + 18px), calc(-50% - 76vh), 0) rotate(-4deg) scale(0.96); }
       100% {
         opacity: 0;
-        transform: translate3d(calc(-50% + 8px), -120vh, 0) rotate(2deg) scale(0.84);
+        transform: translate3d(calc(-50% + 8px), calc(-50% - 120vh), 0) rotate(2deg) scale(0.86);
       }
     }
 
@@ -467,37 +477,59 @@
       .diwali-lantern.flying {
         animation-duration: 0.7s;
       }
+      .diwali-lantern {
+        width: 132px;
+        height: 182px;
+      }
     }
   </style>
 </head>
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div id="stars-layer" aria-hidden="true"></div>
-  <div class="diwali-lantern" id="diwaliLantern" aria-hidden="true">
+  <div class="diwali-lantern" id="diwaliLantern" aria-hidden="true" hidden>
     <div class="lantern-glow"></div>
-    <svg class="lantern-art" viewBox="0 0 104 142" aria-hidden="true">
+    <svg class="lantern-art" viewBox="0 0 180 250" aria-hidden="true">
       <defs>
-        <linearGradient id="lanternPaper" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="#b83d22" />
-          <stop offset="0.48" stop-color="#ffb347" />
-          <stop offset="1" stop-color="#c44720" />
+        <linearGradient id="lanternPaper" x1="0" x2="1" y1="0.3" y2="0.7">
+          <stop offset="0" stop-color="#a92e18" />
+          <stop offset="0.18" stop-color="#f36a20" />
+          <stop offset="0.48" stop-color="#ffbd58" />
+          <stop offset="0.72" stop-color="#f47a25" />
+          <stop offset="1" stop-color="#8f291a" />
         </linearGradient>
-        <radialGradient id="lanternLight">
-          <stop offset="0" stop-color="#fff5bd" />
-          <stop offset="1" stop-color="#ff8d2a" stop-opacity="0" />
+        <radialGradient id="lanternLight" cx="50%" cy="68%" r="46%">
+          <stop offset="0" stop-color="#fffbd0" stop-opacity=".98" />
+          <stop offset=".3" stop-color="#ffd06a" stop-opacity=".76" />
+          <stop offset="1" stop-color="#ff7c24" stop-opacity="0" />
         </radialGradient>
+        <linearGradient id="lanternRim" x1="0" x2="0" y1="0" y2="1">
+          <stop stop-color="#ffe8aa" />
+          <stop offset="1" stop-color="#8e351c" />
+        </linearGradient>
+        <clipPath id="lanternBodyClip">
+          <path d="M90 13 C54 19 34 48 39 85 L53 185 Q90 205 127 185 L141 85 C146 48 126 19 90 13Z" />
+        </clipPath>
       </defs>
-      <path d="M52 7 C29 14 19 34 24 61 L33 101 Q52 116 71 101 L80 61 C85 34 75 14 52 7Z"
-        fill="url(#lanternPaper)" stroke="#ffd178" stroke-width="2" />
-      <path d="M26 48 Q52 57 78 48 M30 78 Q52 87 74 78 M34 101 Q52 108 70 101"
-        fill="none" stroke="#ffe0a0" stroke-opacity=".72" stroke-width="1.5" />
-      <path d="M35 20 Q52 32 69 20 M27 62 Q52 71 77 62 M40 13 L39 104 M52 9 L52 111 M64 13 L65 104"
-        fill="none" stroke="#8f321d" stroke-opacity=".52" stroke-width="1.4" />
-      <ellipse cx="52" cy="79" rx="19" ry="25" fill="url(#lanternLight)" />
-      <path d="M48 91 Q52 77 56 91 Q52 96 48 91Z" fill="#fff6bb" />
-      <path d="M34 104 Q52 113 70 104 L67 110 Q52 117 37 110Z" fill="#71311f" stroke="#ffd178" stroke-width="1.4" />
-      <path d="M45 113 L47 124 M59 113 L57 124" stroke="#ffd178" stroke-width="1.5" stroke-linecap="round" />
-      <path d="M47 125 Q52 129 57 125" fill="none" stroke="#ffd178" stroke-width="1.5" />
+      <path d="M90 13 C54 19 34 48 39 85 L53 185 Q90 205 127 185 L141 85 C146 48 126 19 90 13Z"
+        fill="url(#lanternPaper)" stroke="#ffd991" stroke-width="2.5" />
+      <g clip-path="url(#lanternBodyClip)">
+        <ellipse cx="90" cy="129" rx="53" ry="78" fill="url(#lanternLight)" />
+        <path d="M44 76 Q90 94 136 76 M48 111 Q90 128 132 111 M51 148 Q90 163 129 148 M54 178 Q90 192 126 178"
+          fill="none" stroke="#ffe5a0" stroke-opacity=".62" stroke-width="2" />
+        <path d="M59 37 Q73 52 81 194 M90 17 L90 198 M121 37 Q107 52 99 194"
+          fill="none" stroke="#7f2b18" stroke-opacity=".42" stroke-width="2" />
+        <path d="M68 28 Q90 46 112 28 M45 91 Q90 109 135 91 M51 132 Q90 148 129 132"
+          fill="none" stroke="#fff0bd" stroke-opacity=".3" stroke-width="1.5" />
+      </g>
+      <path d="M40 77 Q90 96 140 77 M52 183 Q90 199 128 183" fill="none" stroke="url(#lanternRim)" stroke-width="4" />
+      <path d="M53 184 Q90 199 127 184 L124 196 Q90 212 56 196Z"
+        fill="#6d2c19" stroke="#ffd991" stroke-width="2" />
+      <path d="M62 192 Q90 204 118 192" fill="none" stroke="#ffb347" stroke-width="2" />
+      <path d="M72 198 L77 220 M108 198 L103 220" stroke="#e9a94f" stroke-width="2" stroke-linecap="round" />
+      <path d="M77 220 Q90 228 103 220" fill="none" stroke="#ffd991" stroke-width="2" />
+      <path d="M84 178 Q90 153 96 178 Q90 188 84 178Z" fill="#fffbd0" opacity=".92" />
+      <ellipse cx="90" cy="239" rx="12" ry="3" fill="#ffb54d" opacity=".55" />
     </svg>
   </div>
 
@@ -1037,10 +1069,15 @@
       }
 
       function launchLantern() {
+        const buttonRect = wishBtn.getBoundingClientRect();
+        diwaliLantern.style.setProperty('--lantern-x', `${buttonRect.left + buttonRect.width / 2}px`);
+        diwaliLantern.style.setProperty('--lantern-y', `${buttonRect.top + buttonRect.height / 2}px`);
+        diwaliLantern.hidden = false;
         diwaliLantern.addEventListener('animationend', () => {
+          diwaliLantern.hidden = true;
           startMessageReveal();
         }, { once: true });
-        diwaliLantern.classList.add('flying');
+        requestAnimationFrame(() => diwaliLantern.classList.add('flying'));
       }
 
       // ---------- Main Button Interaction ----------
