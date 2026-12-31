@@ -63,6 +63,51 @@
       pointer-events: none;
     }
 
+    .diwali-lantern {
+      position: fixed;
+      z-index: 8;
+      left: 50%;
+      bottom: -150px;
+      width: 104px;
+      height: 142px;
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 0 22px rgba(255, 164, 54, 0.72));
+    }
+
+    .diwali-lantern.flying {
+      animation: lanternRise 4s cubic-bezier(0.35, 0.02, 0.62, 1) forwards;
+    }
+
+    .lantern-glow {
+      position: absolute;
+      inset: 12px 4px 20px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 190, 86, 0.48), transparent 70%);
+      filter: blur(7px);
+    }
+
+    .lantern-art {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    @keyframes lanternRise {
+      0% {
+        opacity: 0;
+        transform: translate3d(-50%, 0, 0) rotate(-5deg) scale(0.88);
+      }
+      12% { opacity: 1; }
+      42% { transform: translate3d(calc(-50% - 18px), -42vh, 0) rotate(4deg) scale(1); }
+      72% { transform: translate3d(calc(-50% + 15px), -78vh, 0) rotate(-3deg) scale(0.96); }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(-50% + 8px), -120vh, 0) rotate(2deg) scale(0.84);
+      }
+    }
+
     /* Ambient Floating Stars Layer */
     #stars-layer {
       position: fixed;
@@ -215,6 +260,12 @@
       color: transparent;
       filter: drop-shadow(0 2px 18px rgba(243, 201, 105, 0.28));
       animation: goldShimmer 5.5s linear infinite;
+    }
+
+    .title-name {
+      display: block;
+      margin-top: 0.12em;
+      font-size: 0.76em;
     }
 
     @keyframes goldShimmer {
@@ -413,12 +464,42 @@
       .title, .closing-line, .wish-btn {
         animation: none;
       }
+      .diwali-lantern.flying {
+        animation-duration: 0.7s;
+      }
     }
   </style>
 </head>
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div id="stars-layer" aria-hidden="true"></div>
+  <div class="diwali-lantern" id="diwaliLantern" aria-hidden="true">
+    <div class="lantern-glow"></div>
+    <svg class="lantern-art" viewBox="0 0 104 142" aria-hidden="true">
+      <defs>
+        <linearGradient id="lanternPaper" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#b83d22" />
+          <stop offset="0.48" stop-color="#ffb347" />
+          <stop offset="1" stop-color="#c44720" />
+        </linearGradient>
+        <radialGradient id="lanternLight">
+          <stop offset="0" stop-color="#fff5bd" />
+          <stop offset="1" stop-color="#ff8d2a" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <path d="M52 7 C29 14 19 34 24 61 L33 101 Q52 116 71 101 L80 61 C85 34 75 14 52 7Z"
+        fill="url(#lanternPaper)" stroke="#ffd178" stroke-width="2" />
+      <path d="M26 48 Q52 57 78 48 M30 78 Q52 87 74 78 M34 101 Q52 108 70 101"
+        fill="none" stroke="#ffe0a0" stroke-opacity=".72" stroke-width="1.5" />
+      <path d="M35 20 Q52 32 69 20 M27 62 Q52 71 77 62 M40 13 L39 104 M52 9 L52 111 M64 13 L65 104"
+        fill="none" stroke="#8f321d" stroke-opacity=".52" stroke-width="1.4" />
+      <ellipse cx="52" cy="79" rx="19" ry="25" fill="url(#lanternLight)" />
+      <path d="M48 91 Q52 77 56 91 Q52 96 48 91Z" fill="#fff6bb" />
+      <path d="M34 104 Q52 113 70 104 L67 110 Q52 117 37 110Z" fill="#71311f" stroke="#ffd178" stroke-width="1.4" />
+      <path d="M45 113 L47 124 M59 113 L57 124" stroke="#ffd178" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M47 125 Q52 129 57 125" fill="none" stroke="#ffd178" stroke-width="1.5" />
+    </svg>
+  </div>
 
   <button id="soundToggle" class="sound-toggle" type="button" aria-label="Toggle Sound" aria-pressed="true">
     <span id="soundIcon">🔊</span>
@@ -428,7 +509,7 @@
   <main class="wrapper">
     <section class="card" id="mainCard" aria-live="polite">
       <div class="card-inner">
-        <h1 class="title">Happy New Year 2027</h1>
+        <h1 class="title">Happy New Year 2027<span class="title-name">Chandana</span></h1>
         <p class="subtitle">A little wish, meant just for you ❤️</p>
 
         <div class="wish-btn-wrap" id="wishBtnWrap">
@@ -456,6 +537,7 @@
       const canvas = document.getElementById('scene');
       const ctx = canvas.getContext('2d');
       const starsLayer = document.getElementById('stars-layer');
+      const diwaliLantern = document.getElementById('diwaliLantern');
       const soundToggle = document.getElementById('soundToggle');
       const soundIcon = document.getElementById('soundIcon');
       const soundLabel = document.getElementById('soundLabel');
@@ -472,6 +554,8 @@
       let wishTriggered = false;
       let audioCtx = null;
       let noiseBuffer = null;
+      let musicTimer = null;
+      let musicStep = 0;
       let width = window.innerWidth;
       let height = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -641,6 +725,47 @@
           src.start(t);
           src.stop(t + 0.14);
         }
+      }
+
+      function playMusicNote(frequency) {
+        if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
+
+        const now = audioCtx.currentTime;
+        const note = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        note.type = 'sine';
+        note.frequency.value = frequency;
+        overtone.type = 'sine';
+        overtone.frequency.value = frequency * 2;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+        overtoneGain.gain.setValueAtTime(0.0001, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.009, now + 0.04);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+        note.connect(gain);
+        overtone.connect(overtoneGain);
+        gain.connect(audioCtx.destination);
+        overtoneGain.connect(audioCtx.destination);
+        note.start(now);
+        overtone.start(now);
+        note.stop(now + 0.5);
+        overtone.stop(now + 0.35);
+      }
+
+      function startMusic() {
+        if (musicTimer) return;
+        const melody = [523.25, 659.25, 783.99, 880, 783.99, 659.25, 587.33, 659.25];
+        playMusicNote(melody[musicStep % melody.length]);
+        musicStep++;
+        musicTimer = setInterval(() => {
+          playMusicNote(melody[musicStep % melody.length]);
+          musicStep++;
+        }, 520);
       }
 
       // Toggle Sound On / Off
@@ -911,6 +1036,13 @@
         setTimeout(revealNext, 420);
       }
 
+      function launchLantern() {
+        diwaliLantern.addEventListener('animationend', () => {
+          startMessageReveal();
+        }, { once: true });
+        diwaliLantern.classList.add('flying');
+      }
+
       // ---------- Main Button Interaction ----------
       function handleWishClick() {
         if (wishTriggered) return;
@@ -918,6 +1050,7 @@
 
         // Immediately unlock Web Audio API inside the user gesture handler
         initAudio();
+        startMusic();
 
         // Smoothly fade out button and prevent further clicks
         wishBtn.disabled = true;
@@ -936,8 +1069,8 @@
         }, 2800);
         setTimeout(() => clearInterval(celebrationTimer), 15000);
 
-        // Start sparkling word-by-word message reveal
-        startMessageReveal();
+        // Let the glowing Diwali lantern reach the sky before revealing the wish.
+        launchLantern();
       }
 
       wishBtn.addEventListener('click', handleWishClick, { once: true });
